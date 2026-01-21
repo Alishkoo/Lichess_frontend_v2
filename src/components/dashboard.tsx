@@ -58,13 +58,7 @@ export function Dashboard({ user, games, isLoading, error, onLogout }: Dashboard
       </main>
 
       {/* Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border safe-area-pb">
-        <div className="max-w-lg mx-auto flex justify-around py-2">
-          <NavItem icon={<HomeIcon className="w-6 h-6" />} label="Главная" active />
-          <NavItem icon={<ChartIcon className="w-6 h-6" />} label="Статистика" />
-          <NavItem icon={<SettingsIcon className="w-6 h-6" />} label="Настройки" />
-        </div>
-      </nav>
+      
     </div>
   );
 }

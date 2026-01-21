@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { gamesService } from '../api/games';
 import { gamesListToLichessGames } from '../lib/adapters';
-import type { LichessGame } from '../lib/types';
+import type { LichessGame, GamesListResponseBackend } from '../lib/types';
 
 async function waitForSync(taskId: string, interval = 1000, timeout = 60000) {
   const start = Date.now();
@@ -16,6 +16,7 @@ async function waitForSync(taskId: string, interval = 1000, timeout = 60000) {
 
 export function useGames(limit: number = 20, perfType?: string) {
   const [games, setGames] = useState<LichessGame[]>([]);
+  const [gamesList, setGamesList] = useState<GamesListResponseBackend | null>(null);
   const [total, setTotal] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -24,18 +25,15 @@ export function useGames(limit: number = 20, perfType?: string) {
   const [isSyncing, setIsSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Загружает все страницы и возвращает полный массив игр
   const loadAllGames = async () => {
     try {
       setLoading(true);
       setError(null);
-      // Сначала получаем первую страницу, чтобы узнать total/pages
       const first = await gamesService.getGames(1, limit, perfType);
       let allGames = [...first.items];
       setTotal(first.total);
       setCurrentPage(1);
       setTotalPages(first.pages);
-      // Если страниц больше одной, грузим остальные
       const promises = [];
       for (let page = 2; page <= first.pages; page++) {
         promises.push(gamesService.getGames(page, limit, perfType));
@@ -46,7 +44,9 @@ export function useGames(limit: number = 20, perfType?: string) {
           allGames.push(...res.items);
         }
       }
-      setGames(gamesListToLichessGames({ ...first, items: allGames }));
+      const fullList = { ...first, items: allGames };
+      setGamesList(fullList);
+      setGames(gamesListToLichessGames(fullList));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load games');
     } finally {
@@ -63,9 +63,8 @@ export function useGames(limit: number = 20, perfType?: string) {
       setError(null);
       setGames([]);
       try {
-        // Пробуем загрузить все игры
+
         await loadAllGames();
-        // Если ничего не пришло — запускаем sync
         if (games.length === 0) {
           setIsSyncing(true);
           const syncRes = await gamesService.syncGames();
@@ -93,5 +92,6 @@ export function useGames(limit: number = 20, perfType?: string) {
     isSyncing,
     error,
     refetch: loadAllGames,
+    gamesList,
   };
 }

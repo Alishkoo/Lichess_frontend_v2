@@ -48,7 +48,7 @@ export function ProfileCard({ user }: ProfileCardProps) {
           color="bg-accent/10 text-accent"
         />
         <StatBadge 
-          icon={<ClockIcon className="w-4 h-4" />}
+          icon={<ClockIcon className="w-3 h-4" />}
           value={memberSince}
           label="С нами"
           color="bg-secondary/30 text-foreground"

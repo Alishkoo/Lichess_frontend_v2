@@ -5,10 +5,11 @@ import { useAuth } from './hooks/useAuth';
 import { useProfile } from './hooks/useProfile';
 import { useGames } from './hooks/useGames';
 
+
 function App() {
   const { user, loading: authLoading, login, logout } = useAuth();
-  const { profile, loading: profileLoading } = useProfile();
-  const { games, loading: gamesLoading, error: gamesError } = useGames();
+  const { games, loading: gamesLoading, error: gamesError, gamesList } = useGames();
+  const { profile, loading: profileLoading } = useProfile(gamesList);
 
   if (authLoading || profileLoading) {
     return <LoadingScreen />;

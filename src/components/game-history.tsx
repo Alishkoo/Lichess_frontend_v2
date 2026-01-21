@@ -247,15 +247,7 @@ function GameCard({ game, username }: { game: LichessGame; username: string }) {
             <span className={`font-bold ${config.text}`}>
               {config.label}
             </span>
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-              ratingDiff > 0 
-                ? 'bg-[#58CC02]/20 text-[#58CC02]' 
-                : ratingDiff < 0 
-                ? 'bg-[#FF4B4B]/20 text-[#FF4B4B]' 
-                : 'bg-muted text-muted-foreground'
-            }`}>
-              {ratingDiff > 0 ? '+' : ''}{ratingDiff}
-            </span>
+           
           </div>
           
           <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
