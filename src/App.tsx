@@ -1,81 +1,36 @@
-import { useState, useEffect } from 'react';
 import { LandingPage } from './components/landing-page';
 import { Dashboard } from './components/dashboard';
 import { LoadingScreen } from './components/loading-screen';
-import { mockUser, mockGames } from './lib/mock-data';
-import type { LichessUser, LichessGame } from './lib/types';
-
-type AppState = 'landing' | 'loading' | 'dashboard';
+import { useAuth } from './hooks/useAuth';
+import { useProfile } from './hooks/useProfile';
+import { useGames } from './hooks/useGames';
 
 function App() {
-  const [appState, setAppState] = useState<AppState>('landing');
-  const [user, setUser] = useState<LichessUser | null>(null);
-  const [games, setGames] = useState<LichessGame[]>([]);
-  const [isLoadingGames, setIsLoadingGames] = useState(false);
-  const [gamesError, setGamesError] = useState<string | null>(null);
+  const { user, loading: authLoading, login, logout } = useAuth();
+  const { profile, loading: profileLoading } = useProfile();
+  const { games, loading: gamesLoading, error: gamesError } = useGames();
 
-  const handleLogin = () => {
-    setAppState('loading');
-    setTimeout(() => {
-      setUser(mockUser);
-      setGames([]);
-      setAppState('dashboard');
-      loadGames();
-    }, 1500);
-  };
-
-  const loadGames = () => {
-    setIsLoadingGames(true);
-    setGamesError(null);
-    setTimeout(() => {
-      setGames(mockGames);
-      setIsLoadingGames(false);
-    }, 1000);
-  };
-
-  const handleLogout = () => {
-    setUser(null);
-    setGames([]);
-    setAppState('landing');
-  };
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem('lichess_demo_user');
-    if (storedUser) {
-      setAppState('loading');
-      setTimeout(() => {
-        setUser(mockUser);
-        setGames(mockGames);
-        setAppState('dashboard');
-      }, 800);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (user) {
-      localStorage.setItem('lichess_demo_user', 'true');
-    } else {
-      localStorage.removeItem('lichess_demo_user');
-    }
-  }, [user]);
-
-  if (appState === 'loading') {
+  if (authLoading || profileLoading) {
     return <LoadingScreen />;
   }
 
-  if (appState === 'dashboard' && user) {
+  if (!user) {
+    return <LandingPage onLogin={login} />;
+  }
+
+  if (profile) {
     return (
-      <Dashboard 
-        user={user} 
+      <Dashboard
+        user={profile}
         games={games}
-        isLoading={isLoadingGames}
+        isLoading={gamesLoading}
         error={gamesError}
-        onLogout={handleLogout}
+        onLogout={logout}
       />
     );
   }
 
-  return <LandingPage onLogin={handleLogin} />;
+  return <LoadingScreen />;
 }
 
 export default App;
