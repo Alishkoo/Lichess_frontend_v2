@@ -1,5 +1,5 @@
 
-import { API_BASE_URL } from '../src/config';
+import { API_BASE_URL } from '../config';
 import { apiClient } from './client';
 import type { UserResponseBackend } from '../lib/types';
 

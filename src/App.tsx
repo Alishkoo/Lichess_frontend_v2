@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { LandingPage } from '../components/landing-page';
-import { Dashboard } from '../components/dashboard';
-import { LoadingScreen } from '../components/loading-screen';
-import { mockUser, mockGames } from '../lib/mock-data';
-import type { LichessUser, LichessGame } from '../lib/types';
+import { LandingPage } from './components/landing-page';
+import { Dashboard } from './components/dashboard';
+import { LoadingScreen } from './components/loading-screen';
+import { mockUser, mockGames } from './lib/mock-data';
+import type { LichessUser, LichessGame } from './lib/types';
 
 type AppState = 'landing' | 'loading' | 'dashboard';
 
